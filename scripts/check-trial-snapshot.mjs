@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { dirname, join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
 import { isDeepStrictEqual } from 'node:util'
 
-const args=process.argv.slice(2), optional=args.includes('--if-present')
+const args=process.argv.slice(2), optional=args.includes('--if-present'), selfTest=args.includes('--self-test')
 const positional=args.filter((arg)=>!arg.startsWith('-'))
-const target=resolve(positional[0]||'.'), errors=[]
+const target=resolve(positional[0]||'.')
+let errors=[]
 const sha256=(bytes)=>createHash('sha256').update(bytes).digest('hex')
 const fields=[
  ['recordId','record_id',false],['mergedSources','merged_sources',true],['sourceId','source_id',false],
@@ -113,6 +116,58 @@ async function checkSnapshot(dir) {
   console.log(`CHECK ${dir}: records=${rows.length}/${dbRows.length} sourceStatuses=${statuses.length}`)
  }catch(error){errors.push(`${dir}: SQLite validation failed: ${error.message}`)}
  finally{db.close()}
+}
+
+if (selfTest) {
+ const tempRoot=mkdtempSync(join(tmpdir(),'trial-snapshot-self-test-'))
+ const record={
+  recordId:'self-test:1',mergedSources:['self-test:1'],sourceId:'self-test',title:'Fixture',
+  studyType:'Interventional',sponsor:['Fixture'],registryNumbers:[{registry:'SELF',value:'1'}],
+  dates:{registered:'2026-01-01'},sourceUrl:'https://example.invalid/1',retrievedAt:'2026-11-20T00:00:00Z',
+  statusNote:'登记状态，未核实',snapshotDate:'2026-11-20'
+ }
+ const makeFixture=(name,manifestCount)=>{
+  const dir=join(tempRoot,name)
+  mkdirSync(dir,{recursive:true})
+  const jsonl=Buffer.from(JSON.stringify(record)+'\n')
+  const dbPath=join(dir,'self-test.sqlite')
+  const db=new DatabaseSync(dbPath)
+  db.exec(`CREATE TABLE trials (
+   record_id TEXT PRIMARY KEY,merged_sources TEXT NOT NULL,source_id TEXT NOT NULL,title TEXT,
+   study_type TEXT,sponsors TEXT,registry_numbers TEXT,dates TEXT,source_url TEXT,
+   retrieved_at TEXT,status_note TEXT NOT NULL,snapshot_date TEXT NOT NULL
+  );
+  CREATE TABLE source_statuses(query TEXT,source_id TEXT,state TEXT);`)
+  db.prepare('INSERT INTO trials VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(
+   record.recordId,JSON.stringify(record.mergedSources),record.sourceId,record.title,record.studyType,
+   JSON.stringify(record.sponsor),JSON.stringify(record.registryNumbers),JSON.stringify(record.dates),
+   record.sourceUrl,record.retrievedAt,record.statusNote,record.snapshotDate
+  )
+  db.prepare('INSERT INTO source_statuses VALUES (?,?,?)').run('self-test','self-test','SUCCESS')
+  db.close()
+  writeFileSync(join(dir,'trials.jsonl'),jsonl)
+  const manifest={
+   recordCount:manifestCount,dbCount:1,sourceStatusRows:1,
+   files:{'trials.jsonl':{sha256:sha256(jsonl)},'self-test.sqlite':{sha256:sha256(readFileSync(dbPath))}}
+  }
+  writeFileSync(join(dir,'manifest.json'),JSON.stringify(manifest))
+  return dir
+ }
+ try {
+  const good=makeFixture('good',1)
+  const bad=makeFixture('bad',2)
+  errors=[]
+  await checkSnapshot(good)
+  const goodErrors=errors.length
+  errors=[]
+  await checkSnapshot(bad)
+  const badErrors=errors.length
+  const ok=goodErrors===0&&badErrors>0
+  console.log(JSON.stringify({selfTest:ok?'PASS':'FAIL',goodErrors,badErrors},null,2))
+  process.exit(ok?0:1)
+ } finally {
+  rmSync(tempRoot,{recursive:true,force:true})
+ }
 }
 
 let snapshots=[]

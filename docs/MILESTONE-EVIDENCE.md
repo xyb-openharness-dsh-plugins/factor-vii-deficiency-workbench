@@ -35,3 +35,12 @@
 - 隔离测试：`node --test test/schema-isolation.test.mjs` 退出 0，2/2 通过；跨档案记录/来源与导入批次引用被拒；私密标记随主记录同步；无来源书面计划被拒。
 - 独立复核：G2 复核者曾提出四类高危问题，修复后其后续终审因 workspace credits 报错未返回；因此本条不写“独立复核已签认”。G3 自动签认仅声明 schema 合同和脚本证据，待晨审追认。
 - 未验证：真实 API 事务、幂等/revision 冲突、旧库升级与恢复尚未实现；这些属于 M5，不以内存建表成功替代。
+
+## M4 · 2026-11-20
+
+- 交付物：`scripts/fetch-factor-vii-deficiency-trials-2026.mjs`；`research/factor-vii-deficiency/{manifest.json,trials-2026.jsonl,factor-vii-deficiency_trials_2026.sqlite,README.md}`。
+- 查询口径：9 个词，覆盖中文完整名、中文常用名、拉丁字母写法、英文完整名/先天性名、`FVII deficiency`、`F7 deficiency`、`FVII`、`F7`；限定四个通道，未混入旧病种离线语料。
+- 实跑结果：`node scripts/fetch-factor-vii-deficiency-trials-2026.mjs` 退出 0 并完成四件套，`records=0`、`relevant=0`、`sourceStatuses=36`。四通道均为 `FAILED`：`chinadrugtrials:CHINADRUGTRIALS_NETWORK_ERROR`；`ctv:UPSTREAM_UNKNOWN_ERROR`；`ictrp:UPSTREAM_UNKNOWN_ERROR`；`chictr_online:UPSTREAM_MCP_FAILED`。`queriedCalls=0`，FAILED 未计为“查过”。
+- 沙箱外重试：自动审批拒绝，原文为 `Automatic approval review failed: Your workspace is out of credits`；命令未执行，不伪造在线成功结果。
+- 对账：`node scripts/check-trial-snapshot.mjs .` 退出 0，输出 `records=0/0 sourceStatuses=36` 和 `PASS snapshot consistency: 1 snapshot(s)`；`--self-test` 退出 0，生成一组 valid fixture（0 errors）和一组故意 manifest 计数不一致 fixture（1 error），证明校验能红。`npm run check` 已移除 `--if-present`。
+- 未验证：四个在线/上游通道未取得任何可查询记录；可用于 M5 的空池必须持续显示逐通道 FAILED 与“检索词命中才进池、FAILED 不算查过”，不得宣称没有研究。

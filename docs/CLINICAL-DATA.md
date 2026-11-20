@@ -33,6 +33,8 @@ Nordic 指南为 [2025 修订版](https://guidelines.nordhemophilia.org/fvii/Pre
 
 ## 四通道试验快照与实现口径
 
-M1 尚未运行四通道；manifest、jsonl、sqlite、相关条数与逐通道终态均未取得。未采集不等于 NO_RESULTS，不能写“没有研究”或推断罕见病召回不足。M4 用 unified-trial-mcp 逐通道实跑后，按 recordCount=jsonl=sqlite、sha256 与相关词单独对账。
+2026-11-20 已用 unified-trial-mcp 对 `chinadrugtrials`、`ctv`、`ictrp`、`chictr_online` 完成 9 个病名/缩写查询。四通道在沙箱内均返回 `FAILED`：ChinaDrugTrials 为网络失败，CTV、ICTRP 的上游工具报错，ChiCTR 上游 MCP 连接关闭。manifest 与 SQLite `source_statuses` 共 36 行，`queriedCalls=0`；因此本快照 `recordCount=0`、`relevantCount=0`，不能写成 NO_RESULTS，也不能据此说“没有研究”。沙箱外重试被自动审批以 workspace credits 拒绝，未取得可用的在线通道结果。
+
+四件套位于 `research/factor-vii-deficiency/`；`check-trial-snapshot` 已对账 manifest=jsonl=sqlite=0 与 36 条终态。相关判据只读标题、公开标题、疾病字段和研究类型，单独的 FVII/F7 宽词命中不算相关。失败数据保留，供后续重试替换，不混用旧病种或虚构登记号。
 
 建档仅取已确认字段；检索按关键词、病理、状态、阶段、地区筛选且不掺分数；匹配为符合项 ÷ 已对照项，待确认按 0，少于两项不给百分数，硬性条件单列；收藏存在 saved_trial 且拒收零副作用。卡头须写已载 N、返回 M、非全库、快照日期；相关 0 只表明检索词未命中候选池，不代表没有研究。
