@@ -1,6 +1,6 @@
 # 验收记录
 
-代码：`0.2.0-rc.2`，分支 `main`，基线 HEAD `d590d85`，M5/D3 改动未提交。
+代码：`0.2.0-rc.2`，分支 `main`，M5/D3 实现与审查证据的本地提交为 `1dd4048`。
 包：`@xyb-community/factor-vii-deficiency-workbench@0.2.0-rc.2`；`release/xyb-community-factor-vii-deficiency-workbench-0.2.0-rc.2.tgz`，46 文件，SHA-256 `a0b9f5e55a57f182aed28b6e1d040ebe908309dc012807595338cf633313923a`。
 Desktop profile：`/Users/qinxiaoqiang/Library/Application Support/dsh-desktop/harness/profiles/web`。实际 profile 当前未登记、未安装本包；`check-profile --only factor-vii-deficiency` 为 `checked=0`。
 隔离验证：`/Users/qinxiaoqiang/Downloads/factor-vii-profile-fixture`，同版 `pnpm add` 与 bundle 登记后 `check-profile` 为 `checked=1`、`1/1` 通过。此结果只证明 tgz 可装，不构成 Desktop 装机。

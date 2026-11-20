@@ -47,6 +47,7 @@
 
 ## M5 · 2026-11-20
 
+- 本地提交：`1dd4048`（M5、D1–D3 修复与 rc.2 交付证据；未推送）。
 - 目录入口：DSH customFrame 顶栏「配置目录」调用 `uiWorkspace.pickDirectory()`；拿不到才尝试 `showDirectoryPicker`。客户端与 `dsh/workbench.js` 两次拒绝主目录、桌面、下载根、tmp、系统根和符号链接。真实路径写入 `app_setting`，重开回读；失败切换保留旧库。证据：`check-data-dir.mjs .` exit 0；`write-api` 的目录重开、符号链接与失败保留用例。
 - 档案与记录：`POST /api/factor-vii-deficiency/subjects` 新建 `is_demo=0` 档案；八类记录走 API 与 SQLite；demo 不可修改或覆盖。更正写 `record_revision`，历史 API 返回 `[2,1]`。demo 与 SQLite 读模型的 profile/entry 字段集已加 parity 断言。证据：`check-patient-create.mjs .` exit 0；`write-api` 11/11。
 - 临床试验：完整 UI 可建档、条件检索、字段对照匹配、呈现与收藏。匹配页读取真实 snapshot；local/online 分栏；四来源按固定 ID 补全，缺一条即 `FAILED/MCP_STATUS_MISSING`。无法结构化的条款显示“条目无法结构化，需人工核对”，不进入符合度分母；卡片显式显示中心数或“未提供”。saved_trial 只接受当前真实 snapshot 登记。证据：`check-trial-chain`、`check-trial-snapshot`、`check-trial-matching` 均 exit 0；`trial-line` 新增来源补全与未结构化条件反例。
@@ -66,6 +67,7 @@
 
 ## M9 · 2026-11-20
 
+- 主仓回流记录随本地提交 `1dd4048` 保存；starter 回流另行本地提交（未推送）。
 - starter `docs/LESSONS.md` 新增 L145–L151：首启不猜患者目录、realpath/符号链接校验、隐私镜像与 revision、毫秒级备份名、`demo/` 分包、按能力禁用离线控件、AI 订阅必须在 Panel 体内。
 - starter `check-agent-pane-contract` 新增 Panel return 位置与无会话 disabled 反例；test 临时目录改用 `tmpdir()`，避免沙箱 EPERM。
 - 回流验证：starter `npm run check` exit 0，契约自测能抓 8 条反例、订阅位置与 disabled 按钮反例；starter `npm test` 67/67、0 fail。starter 自身不使用项目型 conformance `audit` 作为交付门禁。
