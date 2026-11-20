@@ -34,6 +34,6 @@ A 档案是少记录示例：FVII:C 仅 2026-02-04 一点，图中须只有 circ
 | C9 390px 无整页横溢 | 通过 | CDP 移动视口 innerWidth/clientWidth/scrollWidth 均 390px；主区 scrollWidth/clientWidth 均 390px |
 | C10 减少动效可见 | 通过 | CDP `prefers-reduced-motion: reduce` 为 true，卡片 transition=0s，仍有 4 条非空 path |
 | C11 翻转不位移 | 通过 | 卡片前后 rect 相同：x271.63/y412.18/w433.37/h194px，DOM 节点均 17；翻面 matrix3d m11=-1；焦点留按钮 |
-| C12 翻转独立 | 通过 | 第一张 aria-pressed=true 时第二张 false；再点第一张恢复 false；截图见 `docs/shots/factor-vii-v0.2-flip.png` |
+| C12 翻转独立 | 通过 | 第一张 aria-pressed=true 时第二张 false；再点第一张恢复 false；旧版历史截图见 `docs/shots/legacy-v0.1-flip.png`，不作 rc.2 视觉证据 |
 
 上述只覆盖合成原型与浏览器视口，不代表真实 SQLite 数据、宿主或临床验证通过。

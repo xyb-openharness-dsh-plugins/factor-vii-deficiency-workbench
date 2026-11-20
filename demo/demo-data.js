@@ -28,3 +28,45 @@ window.FVII_DEMO = {
   ],
   snapshotMeta:{snapshotDate:null,loaded:0,relevant:null,channels:[{id:'chinadrugtrials',state:'NOT_RUN'},{id:'ctv',state:'NOT_RUN'},{id:'ictrp',state:'NOT_RUN'},{id:'chictr_online',state:'NOT_RUN'}]}
 }
+
+// Keep the one synthetic source aligned with the SQLite read model used by the UI.
+window.FVII_DEMO.realTrials = []
+for (const profile of window.FVII_DEMO.profiles) {
+  profile.id = profile.key
+  profile.tag = profile.tag ?? null
+  profile.is_demo = true
+  profile.savedTrials = []
+  profile.facts = (profile.facts || []).map((fact) => ({
+    ...fact,
+    confirmed: fact.confirmed === true,
+    private: fact.private === true,
+  }))
+  profile.entries = (profile.entries || []).map((entry) => {
+    const normalized = {
+      ...entry,
+      datePrecision: entry.date ? 'day' : 'unknown',
+      text: entry.text ?? '',
+      source: entry.source || '合成示例',
+      private: entry.private === true,
+      confirmed: entry.confirmed !== false,
+      revision: Number(entry.revision || 1),
+    }
+    if (entry.kind === 'lab') {
+      normalized.rawValue = String(entry.rawValue ?? entry.value ?? entry.text ?? '')
+      normalized.value = Number.isFinite(Number(normalized.rawValue)) ? Number(normalized.rawValue) : null
+      normalized.unit = entry.unit ?? null
+      normalized.method = entry.method ?? null
+      normalized.institution = entry.institution ?? null
+    }
+    if (entry.kind === 'bleed') {
+      normalized.site = entry.site ?? null
+      normalized.action = entry.action ?? null
+    }
+    if (entry.kind === 'treatment') {
+      normalized.medicine = entry.medicine ?? null
+      normalized.prescriptionSource = entry.prescriptionSource ?? null
+    }
+    if (entry.kind === 'mind') normalized.sharedWith = entry.sharedWith ?? null
+    return normalized
+  })
+}

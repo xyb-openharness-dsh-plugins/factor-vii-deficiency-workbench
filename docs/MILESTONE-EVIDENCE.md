@@ -44,3 +44,28 @@
 - 沙箱外重试：自动审批拒绝，原文为 `Automatic approval review failed: Your workspace is out of credits`；命令未执行，不伪造在线成功结果。
 - 对账：`node scripts/check-trial-snapshot.mjs .` 退出 0，输出 `records=0/0 sourceStatuses=36` 和 `PASS snapshot consistency: 1 snapshot(s)`；`--self-test` 退出 0，生成一组 valid fixture（0 errors）和一组故意 manifest 计数不一致 fixture（1 error），证明校验能红。`npm run check` 已移除 `--if-present`。
 - 未验证：四个在线/上游通道未取得任何可查询记录；可用于 M5 的空池必须持续显示逐通道 FAILED 与“检索词命中才进池、FAILED 不算查过”，不得宣称没有研究。
+
+## M5 · 2026-11-20
+
+- 目录入口：DSH customFrame 顶栏「配置目录」调用 `uiWorkspace.pickDirectory()`；拿不到才尝试 `showDirectoryPicker`。客户端与 `dsh/workbench.js` 两次拒绝主目录、桌面、下载根、tmp、系统根和符号链接。真实路径写入 `app_setting`，重开回读；失败切换保留旧库。证据：`check-data-dir.mjs .` exit 0；`write-api` 的目录重开、符号链接与失败保留用例。
+- 档案与记录：`POST /api/factor-vii-deficiency/subjects` 新建 `is_demo=0` 档案；八类记录走 API 与 SQLite；demo 不可修改或覆盖。更正写 `record_revision`，历史 API 返回 `[2,1]`。demo 与 SQLite 读模型的 profile/entry 字段集已加 parity 断言。证据：`check-patient-create.mjs .` exit 0；`write-api` 11/11。
+- 临床试验：完整 UI 可建档、条件检索、字段对照匹配、呈现与收藏。匹配页读取真实 snapshot；local/online 分栏；四来源按固定 ID 补全，缺一条即 `FAILED/MCP_STATUS_MISSING`。无法结构化的条款显示“条目无法结构化，需人工核对”，不进入符合度分母；卡片显式显示中心数或“未提供”。saved_trial 只接受当前真实 snapshot 登记。证据：`check-trial-chain`、`check-trial-snapshot`、`check-trial-matching` 均 exit 0；`trial-line` 新增来源补全与未结构化条件反例。
+- 交互修复：趋势 rail 的“显示事件与治疗节点”复选已接 change 并重绘；时间范围只保留左侧单一入口。MinerU 未知页数不再进入通过态，并写明固定 pipeline 的验收边界。品牌字改为“凝”，副标为 `NingPal · Factor VII deficiency`。
+- 原生 AI：`src/client.js` 的 Panel 使用 `ownsSession(currentSession())`；`service.newSession(workspaceId)` 创建后显示原生 conversation；订阅位于 Panel 组件体内、主 return 前；无会话不 disabled；取消和失败就地提示；草稿只填入且没有 `input.submit()`/`send:true`。静态计数 `newSession=3 / subscribe=3 / ensureSession=0 / Boolean(conversation)=0`。证据：`check-agent-pane-contract.mjs .` 与 `--self-test` exit 0。
+- 回归：`npm run check` exit 0，内嵌测试 19/19；`npm test` 23/23；`npm run audit` 40/40。
+- 未验证：Desktop 真实目录选择器、session id 复用、取消选目录、失败提示与 AI 面板实际挂载仍需 V3；在线四通道仍为 FAILED。
+
+## M6 · 2026-11-20
+
+- D2 首轮独立复审为 26 通过 / 9 失败 / 21 待人工；第二轮 33/2/21；第三轮为 35 通过 / 0 失败 / 0 跳过 / 21 待人工，P0=0。三轮报告分别为 `docs/D2-INDEPENDENT-REVIEW-rc2.md`、`-r2.md`、`-r3.md`。
+- D3 自动修复覆盖临床真实快照接线、四来源补全、未结构化条款、中心数缺值、rail 事件开关、MinerU 未知页数、品牌字、demo/SQLite 形状 parity 和 README/旧截图标识；修复后重跑 D1。
+- 包：`release/xyb-community-factor-vii-deficiency-workbench-0.2.0-rc.2.tgz`，46 文件，SHA-256 `a0b9f5e55a57f182aed28b6e1d040ebe908309dc012807595338cf633313923a`。`dsh/`、`lib/`、`public/`、`schema/`、`demo/` 均在包内；包内 version 与 VERSION 一致；包内 33 个文本文件扫描为 0 个未替换占位符。
+- 隔离装机：`factor-vii-profile-fixture` 用同一 tgz 完成 pnpm 安装和 bundle 登记；`check-profile --only factor-vii-deficiency --json` 输出 `checked=1`、1/1 通过、`version=0.2.0-rc.2`、`ui=public/`、`newSession=1/subscribe=3`。
+- 目标 profile：`/Users/qinxiaoqiang/Library/Application Support/dsh-desktop/harness/profiles/web` 的 `pnpm add` 被自动审批器以 `Your workspace is out of credits` 拒绝，动作未执行。目标 profile 仍为 85 bundles，本包未登记、dependency 不存在；`check-profile` 为 `checked=0`，不能算通过。
+- Desktop 未关闭或重启；AI 对话、目录选择、新建档案、取消/失败提示和重启回显均为待人工。
+
+## M9 · 2026-11-20
+
+- starter `docs/LESSONS.md` 新增 L145–L151：首启不猜患者目录、realpath/符号链接校验、隐私镜像与 revision、毫秒级备份名、`demo/` 分包、按能力禁用离线控件、AI 订阅必须在 Panel 体内。
+- starter `check-agent-pane-contract` 新增 Panel return 位置与无会话 disabled 反例；test 临时目录改用 `tmpdir()`，避免沙箱 EPERM。
+- 回流验证：starter `npm run check` exit 0，契约自测能抓 8 条反例、订阅位置与 disabled 按钮反例；starter `npm test` 67/67、0 fail。starter 自身不使用项目型 conformance `audit` 作为交付门禁。

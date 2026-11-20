@@ -87,7 +87,6 @@ async function main() {
     process.exit(2)
   }
 
-  const server = await serve()
   /* 家族防呆（2026-11-08 夜班从 egid-workbench 回收）：默认目标是 starter 参考页，
      对本仓原型的检查必须显式 --url；无 --url 时打横幅提醒（不阻断 examples 自检）。 */
   /* 2026-11-10 升级为「失败关闭」（LESSONS L70/L75 连续两夜踩坑）：
@@ -106,6 +105,9 @@ async function main() {
     console.error('  确要验参考实现请加 --allow-examples；否则改成 .../prototypes/<版本>/index.html')
     process.exit(2)
   }
+  // 显式 URL 可能由本机另一服务或 file:// 提供；此时再绑定 8124 会让
+  // 原本可执行的探针因端口占用/沙箱网络权限提前失败。只有默认参考页才自起服务。
+  const server = explicitUrl ? null : await serve()
   const base = explicitUrl || `http://127.0.0.1:${PORT}/examples/disease-primer.html`
   const browser = await puppeteer.launch({
     executablePath: chrome,
@@ -309,7 +311,7 @@ async function main() {
     if (SELF_TEST) { console.log(fails.length >= 3 ? '自测通过：闸门确实会报红。\n' : '自测失败：注入缺陷后 FAIL 不足 3 条，闸门漏检。\n'); if (fails.length < 3) process.exitCode = 1 }
   } finally {
     await browser.close()
-    server.close()
+    server?.close()
   }
 }
 

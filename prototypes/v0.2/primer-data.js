@@ -34,6 +34,7 @@ window.DISEASE_PRIMER = {
         { org: 'Nordic Hemophilia Council', doc: 'Factor VII deficiency guideline · Preface', version: '2025', original: true, kind: 'fulltext', url: 'https://guidelines.nordhemophilia.org/fvii/Preface.html', page: '网页无页码' },
         { org: '国家卫健委', doc: '86 个罕见病病种诊疗指南发布通知', version: '2025-07-10', original: true, kind: 'fulltext', url: 'https://app.www.gov.cn/govdata/gov/202507/10/532549/article.html', note: '病种 PDF 原件未取得' },
         { org: 'PubMed', doc: '中国 193 例队列研究摘要', version: '2023 年卷期', original: false, secondaryUrl: 'https://pubmed.ncbi.nlm.nih.gov/36229963/', note: '全文未取得，据摘要' }
-      ] }
+      ]
+    }
   ]
 }

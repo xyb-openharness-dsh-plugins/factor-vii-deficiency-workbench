@@ -1,6 +1,6 @@
 # Factor VII 工作台数据合同
 
-状态：M3 自动签认（待晨审追认）。正式迁移为 [schema/0001_initial.sql](../schema/0001_initial.sql)，冻结合同见 [schema/freeze-contract.md](../schema/freeze-contract.md)。
+状态：M5 增量迁移（待晨审追认）。正式迁移为 [schema/0001_initial.sql](../schema/0001_initial.sql) 与 [schema/0002_record_and_trial_state.sql](../schema/0002_record_and_trial_state.sql)，冻结合同见 [schema/freeze-contract.md](../schema/freeze-contract.md)。
 
 ## 数据主体
 
@@ -14,11 +14,11 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 迁移 | `0001_initial.sql` |
-| `PRAGMA user_version` | 1 |
+| 迁移 | `0001_initial.sql` + `0002_record_and_trial_state.sql` |
+| `PRAGMA user_version` | 2 |
 | 表数 | 19 |
-| 列数 | 152 |
-| SHA-256 | `ea765708719ace3e7c0ee19e8a8024fcad44671b47144363a7f6242c74eb0e81` |
+| 列数 | 156 |
+| SHA-256 | 0001 `ea765708719ace3e7c0ee19e8a8024fcad44671b47144363a7f6242c74eb0e81`；0002 `a23b3585f4e264cc58c606dac137fae0475003b07fae58dc32b82a59e09fa709` |
 | 个人记录表带 `is_private` | 15/15 |
 | 判读类列 | 0 |
 
@@ -42,7 +42,7 @@
 
 ## 测试与证据
 
-- `node scripts/check-schema.mjs . --json`：19 表、152 列、C1–C7 全绿。
+- `node scripts/check-schema.mjs . --json`：19 表、156 列、C1–C7 全绿。
 - `node scripts/check-schema.mjs . --self-test`：注入 `risk_level`，C5 失败并以 1 退出。
 - `node scripts/check-schema-words.mjs .`：判读词 0 命中，冻结合同哈希一致。
 - `node --test test/schema-isolation.test.mjs`：2/2 通过，覆盖跨档案引用、私密镜像和无来源计划。
