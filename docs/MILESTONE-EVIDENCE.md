@@ -67,7 +67,7 @@
 
 ## M9 · 2026-11-20
 
-- 主仓回流记录随本地提交 `1dd4048` 保存；starter 回流另行本地提交（未推送）。
+- 主仓回流记录随本地提交 `1dd4048` 保存；starter 回流本地提交 `1f14eb9`（均未推送）。
 - starter `docs/LESSONS.md` 新增 L145–L151：首启不猜患者目录、realpath/符号链接校验、隐私镜像与 revision、毫秒级备份名、`demo/` 分包、按能力禁用离线控件、AI 订阅必须在 Panel 体内。
 - starter `check-agent-pane-contract` 新增 Panel return 位置与无会话 disabled 反例；test 临时目录改用 `tmpdir()`，避免沙箱 EPERM。
 - 回流验证：starter `npm run check` exit 0，契约自测能抓 8 条反例、订阅位置与 disabled 按钮反例；starter `npm test` 67/67、0 fail。starter 自身不使用项目型 conformance `audit` 作为交付门禁。
