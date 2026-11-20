@@ -1,0 +1,17 @@
+{
+  "packageName": "@xyb-community/factor-vii-deficiency-workbench",
+  "title": "小凝宝 · 凝血因子Ⅶ缺乏症工作台",
+  "repository": "https://github.com/xyb-openharness-dsh-plugins/factor-vii-deficiency-workbench",
+  "description": "帮助先天性凝血因子Ⅶ缺乏症患者整理出血事件、检查原值、治疗事实和复诊问题；只回顾，不作诊断或治疗判断。",
+  "slug": "factor-vii-deficiency",
+  "layoutMode": "business-first",
+  "businessWidth": 0.65,
+  "targetUsers": "已确诊的先天性凝血因子Ⅶ缺乏症患者本人；家属代记的授权方式待确认",
+  "scenario": "复诊前将分散的出血事件、凝血检查、治疗与报告按来源整理成可核对的时间线，并准备要问医生的问题",
+  "coreFlow": [
+    "选择或新建个人档案，确认资料目录与私密设置",
+    "逐条记录出血、检查、治疗和复诊问题，保留原文与来源",
+    "回看事件及指标、核对试验登记线索，导出不含私密记录的复诊摘要"
+  ],
+  "completion": "新建档案及记录写入本机数据库，刷新后仍可回看；复诊摘要可导出，任何医学判断留给医生"
+}

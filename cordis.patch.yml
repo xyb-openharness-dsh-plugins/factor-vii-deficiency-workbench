@@ -1,0 +1,5 @@
+- insert:
+    - id: factor-vii-deficiency-main
+      name: "@xyb-community/factor-vii-deficiency-workbench"
+      config:
+        root: !!js dshHomePath('factor-vii-deficiency')
