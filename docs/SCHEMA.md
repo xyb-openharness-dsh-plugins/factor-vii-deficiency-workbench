@@ -1,56 +1,50 @@
-# 数据主体—关系—表
+# Factor VII 工作台数据合同
 
-| 实体 | 稳定 ID | 主体/外键 | 核心字段/类型 | 约束/索引 | 来源/确认 | 生命周期 |
-| --- | --- | --- | --- | --- | --- | --- |
-| subject | ... | ... | ... | ... | ... | ... |
-| document | ... | subject | relative_path/hash/mime | ... | original | ... |
-| observation | ... | subject/metric_definition | time/value/unit | ... | candidate/confirmed | ... |
-| artifact | ... | task/snapshot | relative_path/hash/format | ... | template version | ... |
+状态：M3 自动签认（待晨审追认）。正式迁移为 [schema/0001_initial.sql](../schema/0001_initial.sql)，冻结合同见 [schema/freeze-contract.md](../schema/freeze-contract.md)。
 
-实体图：...
-扩展策略：定义目录新增 vs 结构迁移的边界；核心关系不塞入任意 JSON。
-迁移 ledger/旧库 fixture/备份/事务/回滚兼容：...
-数据根选择、相对路径校验、公共数据和私人数据分离：...
-统一读模型与跨页一致性验收：...
+## 数据主体
 
-## 持久化与记忆选型（互动确认）
+- `subjects` 是档案边界，稳定主键为 `profile_key`；`is_demo=1` 只表示合成示例，新建患者必须写 `is_demo=0`。
+- `patient_record` 的八个 `kind` 是 `bleed`、`lab`、`treatment`、`question`、`hospital`、`report`、`doc`、`mind`。事实原文、来源、时间、确认状态和私密状态留在主记录，页面不把读到的事实改写成风险或建议。
+- `source_document`、`record_revision`、`agent_draft`、`saved_trial`、`care_contact`、`reminder` 分别保存来源、修订快照、草稿、真实登记收藏、联系人与提醒。
+- 专属表 `bleed_event`、`treatment_fact`、`mind_impact` 与对应主记录一对一；`metric_point` 必须绑定 `lab`。触发器同时校验 kind 与私密状态。
+- `profile_fact` 保存患者已确认并有来源的建档字段；`subjects.action_plan` 是兼容占位且只允许 `NULL`，书面医生计划走带来源的 `doc`。
 
-等级 A/B/C/D 与理由：...
-预计规模/增长、常用查询、并发写入者、离线要求：...
-SQLite 或 JSON 的实际运行条件与备选方案：...
+## 冻结形态
 
-| 数据类别 | 权威位置/格式 | 读写责任 | 来源/revision | 索引/失效/保留规则 |
-| --- | --- | --- | --- | --- |
-| 已确认业务事实 | ... | ... | ... | ... |
-| 文件与产物 | ... | ... | ... | ... |
-| 偏好/摘要/检索记忆（可选） | ... | ... | ... | ... |
-| 可重建内存缓存/派生索引 | ... | ... | ... | ... |
+| 项目 | 当前值 |
+| --- | --- |
+| 迁移 | `0001_initial.sql` |
+| `PRAGMA user_version` | 1 |
+| 表数 | 19 |
+| 列数 | 152 |
+| SHA-256 | `ea765708719ace3e7c0ee19e8a8024fcad44671b47144363a7f6242c74eb0e81` |
+| 个人记录表带 `is_private` | 15/15 |
+| 判读类列 | 0 |
 
-同步：提交后更新、幂等键、重试、积压可见性：...
-检索：主体/工作区过滤、来源核对、过期与冲突处理：...
-纠正/删除：缓存与记忆失效、删除传播：...
-外部记忆的实际 API/版本/部署/发送范围；不可用时的本地路径：...
-性能证据：代表数据、查询延迟/启动、内存测量与目标：...
-确认人/日期、未决项及对应验收 ID：...
+冻结后不改历史迁移。新增字段、状态或关系必须追加连续编号迁移，先备份旧库，在事务中执行并核对 `user_version`；失败恢复旧库，不通过清库或改写历史哈希兼容。
 
-## 前端与业务流程变化矩阵（建库前必填）
+## 隔离与隐私
 
-领域事实/关系、工作流定义与实例、页面读模型/偏好边界：...
-稳定ID/revision、流程定义版本/已有实例、状态转换与跳过/重开/取消语义：...
+带 `profile_key` 的外键使用复合约束，阻止记录、来源、提醒和导入候选跨档案引用。`patient_record.is_private` 是当前私密状态；专属表列由触发器同步，`record_revision` 保留每次修订时的私密快照。看板、摘要导出和 AI 上下文默认排除私密记录；本档案记录页仍允许患者查看自己的私密内容。
 
-| 变化情境 | 不变的事实/关系 | 配置/投影/API变化 | 迁移/旧记录读取与恢复 | 验收证据 |
-| --- | --- | --- | --- | --- |
-| 改导航/布局/同一事实多视图 | ... | ... | ... | ... |
-| 新字段/指标/可选记录类型 | ... | ... | ... | ... |
-| 步骤插入/跳过/重开/并行 | ... | ... | ... | ... |
-| 来源更正/删除/摘要与缓存失效 | ... | ... | ... | ... |
-| 旧数据库/旧API客户端升级 | ... | ... | ... | ... |
+`NULL` 表示未知，不用空串冒充缺测。日期保存为 ISO 文本，排序使用 `occurred_on, created_on, record_id`，缺日期时有稳定回退顺序。外部文件只存相对路径和 SHA-256，读取时再次校验患者根目录边界。
 
-不把UI模拟数据当表，不为每个步骤复制事实；不通过无限JSON、重置库或无理由的全量事件溯源代替设计。详见docs/14-HTML-AND-DATA-CONTRACT.md。
+## API 读写入边界
 
+以下为实现合同；M3 只证明 schema、约束与测试，不代表生产 API 已接通。
 
-## UI/流程变化的承受能力（必填）
+- `POST /api/factor-vii-deficiency/subjects` 创建空患者档案并写 `is_demo=0`；`GET` 返回可切换档案。合成档案不得覆盖真实档案。
+- `GET/POST /api/factor-vii-deficiency/subjects/:profile_key/records` 按档案读写八个 kind。主记录、专属事实与修订快照在同一事务提交；跨档案路径返回拒绝，幂等键或 revision 冲突返回 409。
+- `GET/PUT /api/factor-vii-deficiency/settings/directory` 保存目录指针；服务端复核绝对路径并拒绝主目录、桌面、下载根与 tmp。切换目录不迁移或删除旧目录。
+- `GET/POST/DELETE /api/factor-vii-deficiency/subjects/:profile_key/saved-trials` 只收藏真实快照中的登记 ID，按档案隔离；拒收候选不调用收藏写入。
+- `agent_draft` 同时记录档案、工作区和会话；会话或草稿不能跨档案复用。
 
-领域实体/证据/主体/状态/版本是稳定核心；UI通过命令用例写入和版本化读模型读取。不能按Tab复制事实或把整页state当业务存储。列出：页面拆合/移位、流程先后改变、新增普通指标、来源更正、候选→接受、未知字段/枚举、隐私派生与快照失效时需要改哪层、是否迁移、兼容/恢复方式。
+## 测试与证据
 
-HTML确认前是候选模型/模拟adapter，确认对应模块后复核并落实生产schema/API；仅布局/字段顺序变化不能迫使用户清库。JSON扩展有类型/schema/version/上限，核心关系保留外键与约束；写入有revision/幂等/事务。记录真实迁移/并发/故障证据，未执行标未验证。
+- `node scripts/check-schema.mjs . --json`：19 表、152 列、C1–C7 全绿。
+- `node scripts/check-schema.mjs . --self-test`：注入 `risk_level`，C5 失败并以 1 退出。
+- `node scripts/check-schema-words.mjs .`：判读词 0 命中，冻结合同哈希一致。
+- `node --test test/schema-isolation.test.mjs`：2/2 通过，覆盖跨档案引用、私密镜像和无来源计划。
+
+真实事务、幂等、旧库升级与恢复在 M5 单独验收；没有运行证据时保持未验证。

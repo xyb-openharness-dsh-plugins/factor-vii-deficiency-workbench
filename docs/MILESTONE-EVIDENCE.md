@@ -25,3 +25,13 @@
 - EgoLite 浏览器：本仓 `http://127.0.0.1:8125/prototypes/v0.2/index.html`；十个深链 10/10，C1–C12 12/12，两套合成档案 A 2/B 13、新建临时档案 0；检索虚构样片 2/2、收藏 1、拒收 0 新写入；检查原值新增后表与图均更新，图点来源与焦点返回实测。
 - 独立评审：初轮 P0=5/P1=3，修复后 P0=0/P1=0；G2 自动签认见 `docs/signoffs/G2-自动签认.md`，待晨审追认。真实候选池仍 0、生产数据库仍无写入，不能外推。
 - 五件生产门禁首跑退出码均为 1：`check-data-dir` 缺生产选择器与服务端路径合同，`check-trial-chain` 检出 starter 遗留裁剪推断句，`check-patient-create` 缺生产 API/SQLite，`check-trial-snapshot` 缺快照，`check-trial-matching` 文件未落入 `scripts`。M3 起逐项解决。
+
+## M3 · 2026-11-20
+
+- 交付物：`schema/0001_initial.sql`、`schema/freeze-contract.md`、`scripts/check-schema.mjs`、`test/schema-isolation.test.mjs`、`docs/signoffs/G3-自动签认.md`；schema 已接入 `npm run check`，隔离反例已接入 `npm test`。
+- 数据规模：19 张表、152 列；15 张个人记录表具有 `is_private`；判读类列 0 命中。冻结迁移 SHA-256 为 `ea765708719ace3e7c0ee19e8a8024fcad44671b47144363a7f6242c74eb0e81`，`PRAGMA user_version=1`。
+- 正测：`node scripts/check-schema.mjs . --json` 退出 0，输出 `"tables":19,"columns":152,"pass":true`；`node scripts/check-schema-words.mjs .` 退出 0，迁移列名判读词 0、冻结合同 SHA-256 一致。
+- 负测：`node scripts/check-schema.mjs . --self-test` 退出 1，只输出 `✗ C5 出现判读列：self_test_bad.risk_level` 和 `自测通过：注入的缺陷被闸门抓到`，证明 C5 真能红。另在临时 schema 删除 `care_contact.is_private` 后，checker 以 C6 失败退出 1。
+- 隔离测试：`node --test test/schema-isolation.test.mjs` 退出 0，2/2 通过；跨档案记录/来源与导入批次引用被拒；私密标记随主记录同步；无来源书面计划被拒。
+- 独立复核：G2 复核者曾提出四类高危问题，修复后其后续终审因 workspace credits 报错未返回；因此本条不写“独立复核已签认”。G3 自动签认仅声明 schema 合同和脚本证据，待晨审追认。
+- 未验证：真实 API 事务、幂等/revision 冲突、旧库升级与恢复尚未实现；这些属于 M5，不以内存建表成功替代。
