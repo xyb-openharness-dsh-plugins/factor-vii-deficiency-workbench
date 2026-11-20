@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7faf8">
+<title>小凝宝 · 先天性凝血因子Ⅶ缺乏症 · v0.1.0 原型</title>
+<link rel="stylesheet" href="../../assets/tokens.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="primer.css">
+</head><body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="wb-root" id="workbench">
+  <div class="prototype-banner">交互原型 · 合成示例，不是真实病历 · 尚未连接 DSH Desktop / 患者数据库 · 不作医学判断</div>
+  <div class="frame">
+    <aside class="sidebar" aria-label="工作台导航">
+      <button class="brand" type="button" data-route="home"><span class="brand-mark" aria-hidden="true">✦</span><span><strong>小凝宝</strong><small>Factor VII · 资料回顾</small></span></button>
+      <div class="sidebar-caption">你的工作台</div>
+      <nav id="nav"></nav>
+      <div class="sidebar-bottom"><span class="sidebar-caption">当前档案</span><button id="profile-switch" class="profile-button" type="button"></button><button id="new-profile" class="subtle-action" type="button">＋ 新建我的档案</button><p class="sidebar-note">所有样例均为虚构；新建档案在本原型中刷新会重置。</p></div>
+    </aside>
+    <section class="workspace">
+      <header class="topbar"><div class="topbar-left"><span class="eyebrow">PATIENT WORKBENCH</span><strong id="top-title">看板</strong></div><p class="topbar-status" id="top-status">把事实放在一起，判断留给医生</p><div class="top-actions">
+        <button type="button" id="directory-btn" class="toolbar-button">配置目录</button>
+        <button type="button" data-route="settings" class="toolbar-button">设置</button>
+        <button type="button" id="font-btn" class="toolbar-button" aria-pressed="false">大字</button>
+        <button type="button" id="ai-btn" class="toolbar-button toolbar-ai" aria-expanded="false">AI 对话</button>
+        <span class="version-chip">v0.1.0 · 原型</span>
+        <button type="button" class="help-button" data-primer-open data-primer-entry="top" aria-label="疾病概要：定义、医学资料与指南情况、治疗全景、发展趋势">?</button>
+      </div></header>
+      <div class="workspace-body"><main id="main" tabindex="-1"></main><div id="pane-splitter" class="pane-splitter" role="separator" aria-orientation="vertical" aria-label="调整 AI 面板宽度" aria-valuemin="25" aria-valuemax="45" aria-valuenow="35" tabindex="0" hidden></div><aside id="ai-pane" class="ai-pane" hidden><div class="ai-head"><div><strong>AI 对话</strong><small>宿主模拟 · 非真实 DSH 会话</small></div><button type="button" id="ai-close" aria-label="收起 AI 对话">收起</button></div><div class="ai-body"><div class="notice">此原型仅演示右侧面板的开合与草稿保护。正式版必须挂载 DSH Desktop 原生会话。</div><label for="ai-draft">待发送草稿</label><textarea id="ai-draft" rows="9" placeholder="从页面点“和 AI 讨论”后，提示词会出现在这里；不会自动发送。"></textarea><p class="muted">草稿只填入，不自动发送；请在正式宿主中自行核对后决定是否发送。</p></div></aside></div>
+      <footer class="footer"><span>小凝宝 · v0.1.0 原型</span><span>合成示例 · 仅回顾，不解读 · 0 患者访谈 / 0 临床审核</span></footer>
+    </section>
+  </div>
+</div>
+<div id="dialog-root"></div><div id="toast" role="status" aria-live="polite"></div>
+<script src="../../demo/demo-data.js"></script><script src="trial-match.js"></script><script src="primer-data.js"></script><script src="app.js"></script><script src="primer.js"></script>
+</body></html>

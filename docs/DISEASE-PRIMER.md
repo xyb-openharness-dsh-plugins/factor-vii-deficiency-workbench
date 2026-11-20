@@ -1,109 +1,34 @@
-# 疾病概要 · <病种名>
+# 疾病概要 · 先天性凝血因子Ⅶ缺乏症
 
-> 本项目实例文件，由 `xyb-workbench-starter` 的 `templates/DISEASE-PRIMER.md` 复制而来。
-> 规范：`docs/36-DISEASE-PRIMER.md`。填完打勾，未填的写「本台尚未整理」——**不许删段**。
+状态：M2 内容合同，2026-11-20。数据文件目标为 `prototypes/v0.2/primer-data.js`，四段 id 固定 definition/evidence/landscape/trend；README 应有 `## 疾病概要`。本台属于非肿瘤慢性病，采用“按受累器官与病情轻重排列”的固定出口；“病情轻重”只指指南内容组织，不由工作台计算个人分级。
 
-- 项目 / 品牌：<品牌名 + 英文名>
-- 病种：<中文名>（<英文名>）
-- 最后更新：<YYYY-MM-DD>
-- 数据文件：`prototypes/<vX>/primer-data.js`（`window.DISEASE_PRIMER`）
-- README 对应段：`## 疾病概要`
+## 1 定义 · definition
 
-## 1 定义（`definition`）
+先天性凝血因子Ⅶ缺乏症是 F7 基因变异相关的遗传性出血病。因子活性测量受检测方法影响，活性数值与个人出血表现也不能简单互相预测。本台并列保存检查原值和出血经历，不据此判断风险。
 
-<3–6 句：这是什么病；分类口径（哪份文件、第几版）；常见亚型；好发部位/年龄段的事实陈述。>
+来源：[Nordic Hemophilia Council 2025 Introduction](https://guidelines.nordhemophilia.org/fvii/01Introduction.html)，官方 HTML 全文已取得，网页无 PDF 页码。
 
-- 不写「预后差 / 恶性程度高 / 发展快」这类判读。
-- 亚型名字一律用 WHO 现行版本的写法，不混用旧名；旧名要保留时写「旧称 …」。
+## 2 医学资料规范和指南情况 · evidence
 
-**来源**：<机构> · <文件全名> · <版本/年份> · <原件已取得 / 未取得原件，据二次来源> · <页码 或「页码待核」>
+| 来源 | 版本与原件状态 | 本台用途 |
+| --- | --- | --- |
+| [Nordic Hemophilia Council 指南](https://guidelines.nordhemophilia.org/fvii/Preface.html) | 2025 修订，官方 HTML 全文已取得；证据总体较弱 | 定义、随访与手段类别的境外参考，不推出中国适应证 |
+| [国家卫健委 86 病指南发布通知](https://app.www.gov.cn/govdata/gov/202507/10/532549/article.html) | 2025 年版发布通知已取得 | 仅确认目录与发布日期 |
+| [中国指南 PDF](https://www.gov.cn/zhengce/zhengceku/202507/P020250710595668350272.pdf) | 本次 403，原件未取得；第 17 章页码待核 | 不引具体条文、阈值或治疗方案 |
+| NMPA 核准说明书 | 本次未取得 | 不宣称国内适应证或未获批 |
 
-## 2 医学资料规范和指南情况（`evidence`）
+## 3 目前治疗全景概要 · landscape
 
-| 机构 | 文件 | 版本 / 年份 | 原件 | 本台的用途 |
-|---|---|---|---|---|
-| <NCCN> | <文件全名> | <Vx.20xx（生效日）> | 已取得 / 未取得 | <哪一块内容以它为准> |
-| <AJCC> | <Staging Manual 第 8 版，章节名> | <2017> | | |
-| <WHO> | <分类文件全名> | <第 x 版（年）> | | |
-| <CSCO / 国家卫健委> | <文件全名> | <年版> | | |
+按指南的不同照护场景列手段类别：日常出血/黏膜出血、手术或侵入操作、严重出血史下的长期预防、妊娠分娩及儿童照护。境外指南列举 rFVIIa、含 FVII 制品和抗纤溶药等类别；具体适用、剂量、时机和可及性须由医生结合当地情况决定。本台仅保存医嘱和实际执行的事实，绝不生成用药方案。
 
-- 一台一表，不合并。
-- **未取得原件的，必须在表里标出来**，并且只写「存在、大致讲什么」，不引用具体条文。
-- 两套分期体系（如 TNM 与国内分期）并存时，两行都列，不在本表里做换算。
-
-**来源**：见上表逐行。
-
-## 3 目前治疗全景概要（`landscape`）
-
-按**病期 / 线序**分组，每组只列「指南列举过的手段类别」，不排序、不比优劣。
-
-### 3.1 <局限期 / 早期>
-- <手段类别>：<一句话说清是什么、用在哪一期>。取舍属于医生判断。
-
-### 3.2 <局部晚期 / 晚期 / 转移后>
-- <手段类别>：…
-
-### 3.3 <其他需要单列的情形>
-- <例如：复发后、寡转移、特殊亚型>
-
-**这一段末尾必须有固定出口（原话照抄，不要改写）：**
-
-> 以上是文献与指南里列出的手段，按病期与线序排列，不代表任何一项适合你。选哪一个，这一句需要问你的医生。
-
-<!-- 非肿瘤慢性病种（无病期与线序）改用登记的第二句，并在 docs/SPEC.md 写明选了哪一句：
 > 以上是文献与指南里列出的手段类别，按受累器官与病情轻重排列，不代表任何一项适合你。选哪一个，这一句需要问你的医生。
-     L13 会断言这句在场且口径已登记；两句都不在 = FAIL。 -->
 
-**来源**：<机构> · <文件全名> · <版本> · <页码>
+来源：[Nordic 2025 Treatment](https://guidelines.nordhemophilia.org/fvii/02Treatment.html)、[Surgery](https://guidelines.nordhemophilia.org/fvii/03Surgery.html)、[Prophylaxis](https://guidelines.nordhemophilia.org/fvii/05Prophylaxis.html)，官方 HTML 全文已取得；中国指南原件未取得。
 
-## 4 发展趋势（`trend`）
+## 4 发展趋势 · trend
 
-只写**已发生的事实**，每条都带日期或版本号。五类白名单（`docs/36-DISEASE-PRIMER.md` §2.3）：
+已发生事实：北欧指南于 2025 年修订；国家卫健委 2025 年版 86 病指南于 2025-07-10 发布通知；中国 193 例队列研究刊于 2023 年卷期。这些日期只说明资料更新，不说明个人疗效或未来治疗承诺。
 
-1. 指南版本更替 —— <例：2026-03-12 NCCN 由 V2.2026 更新为 V3.2026 并生效>
-2. 监管批件 —— <例：YYYY-MM-DD NMPA 批准 <药> 用于 <适应症>；批件号未核实时写「批件号未核实」>
-3. 在研登记规模与阶段分布 —— <例：截至 YYYY-MM，<平台名> 可检索到 N 条，I 期 x / II 期 y / III 期 z；检索式与日期一并记>
-4. 分类体系更新 —— <例：WHO 第 5 版（2020）取代第 4 版（2013）>
-5. 指南结构变化 —— <例：20xx 版新增独立章节「…」>
+来源：[Nordic 2025 Preface](https://guidelines.nordhemophilia.org/fvii/Preface.html)、[中国发布通知](https://app.www.gov.cn/govdata/gov/202507/10/532549/article.html)、[中国队列摘要](https://pubmed.ncbi.nlm.nih.gov/36229963/)；后者仅摘要，全文未取得。
 
-**禁止**：展望、预测、推荐、优劣比较、上市时间猜测、疗效数字对比。
-禁止词表见规范 §2.3，`check-conformance.mjs` 的 `primer/趋势段` 会扫。
-
-**来源**：<逐条对应，一条来源可以覆盖多条事实，但不能没有>
-
-## 5 落地清单
-
-- [ ] `prototypes/<vX>/primer.css`（从 `assets/patterns/disease-primer.css` 复制，按项目令牌微调颜色变量，**不改结构**）
-- [ ] `prototypes/<vX>/primer.js`（从 `assets/patterns/disease-primer.js` 复制，不改逻辑）
-- [ ] `prototypes/<vX>/primer-data.js`（本文件四段转成 `window.DISEASE_PRIMER`）
-- [ ] `index.html` 三处引用：`<link rel="stylesheet" href="primer.css">` / `<script src="primer-data.js">` / `<script src="primer.js">`
-- [ ] 顶栏出现「?」（不写按钮也行，模块会自动插进 `.top-actions`；自定义位置就放 `<button data-primer-open>`）
-- [ ] README 的 `## 疾病概要` 四段正文写好，小标题与数据文件一致
-- [ ] `node scripts/probe-disease-primer.mjs --url <原型地址>` 全绿，`--self-test` 至少 3 条 FAIL
-
-## 6 验收（P1–P8）
-
-| 编号 | 判据 | 结果 |
-|---|---|---|
-| P1 | 顶栏有可点「?」，aria-label 说明四段 | ☐ |
-| P2 | 整页面板，四段齐全且顺序为 定义 → 指南 → 治疗全景 → 趋势 | ☐ |
-| P3 | 面板宽高 ≥ 视口 90% | ☐ |
-| P4 | 打开压一条 history，`history.back()` 收起 | ☐ |
-| P5 | 「返回」「关闭」两个独立入口 | ☐ |
-| P6 | 关闭后焦点回触发按钮、滚动位置不变 | ☐ |
-| P7 | Esc 只退一层 | ☐ |
-| P8 | 四段齐全、每段有来源、趋势段无禁止词 | ☐ |
-
-## 7 本项目教训
-
-<填：写这段时被纠正过什么、哪句话差点滑成判断、哪份文件其实没拿到原件。>
-
-## 唯一源约定（2026-11-08 短肠综合征轮回流，L79）
-
-- 疾病概要内容唯一源 = `primer-data.js` 自持四段，id 固定 `definition / evidence / landscape / trend`
-  （audit 与 check-primer-links 按此静态解析；委托 `window.DEMO.primer` 的写法过不了审计）。
-- `landscape` 段用 `points` 数组承载条目，末条必须是登记过的固定出口句
-  （肿瘤「按病期与线序排列」/ 非肿瘤「按受累器官与病情轻重排列」），且含
-  「不代表任何一项适合你」「需要问你的医生」（36 号 §2.2 原话，L13 断言）。
-- `demo-data.js` 不复制 primer 内容；服务端读模型经 `loadDemoData()` 顺带求值 primer-data 挂载。
-- 渲染端同时支持 `body`（段落）与 `points`（列表）两种形态。
+验收待做：双入口同一整页、四段顺序与来源行、返回/关闭独立、Esc/history 一层、焦点与滚动恢复、390px 排版、真实 URL 探针及 self-test 红。文档不替代这些实测。

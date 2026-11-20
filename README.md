@@ -2,7 +2,16 @@
 
 帮助先天性凝血因子Ⅶ缺乏症患者整理出血事件、检查原值、治疗事实和复诊问题；只回顾，不作诊断或治疗判断。
 
-这是接入骨架，尚未实现真实业务。初始化后先将 [项目设计提示词](docs/DESIGN-PROMPT.md) 交给当前Agent；它应展示实际路径并以已有用户/场景/流程素材对齐设计者、研究与取舍原则。癌种项目另有 [完整专用提示词](prompts/NEW-CANCER-WORKBENCH.md)。需求见 [BRIEF](docs/BRIEF.md)，规格见 [SPEC](docs/SPEC.md)，任务见 [TASKS](docs/TASKS.md)；先读 [AGENTS](AGENTS.md)。CLI输出交接与首问，实际对话由Agent接续。
+当前已有可交互的 [v0.2 合成原型](prototypes/v0.2/index.html)，用于核对信息架构、录入与回顾流程。真实患者 SQLite 写入、临床试验快照及 DSH Desktop 装机仍在后续里程碑。需求见 [BRIEF](docs/BRIEF.md)、[SPEC](docs/SPEC.md) 和 [任务](docs/TASKS.md)；开发前先读 [AGENTS](AGENTS.md)。
+
+## 原型实渲截图
+
+以下均为合成示例，截自本仓 v0.2 原型：
+
+![看板](docs/shots/factor-vii-v0.2-home.png)
+![指标卡翻面](docs/shots/factor-vii-v0.2-flip.png)
+![临床研究虚构样片](docs/shots/factor-vii-v0.2-clinical.png)
+![390px 趋势回顾](docs/shots/factor-vii-v0.2-trend-390.png)
 
 ## 开发顺序
 
@@ -12,7 +21,7 @@
 
 - 一个 DSH 工作台注册、认证的健康接口、版本展示与标准/大字切换。
 - 已明确选择布局：business-first。business-first 使用 customFrame；模板不创建会话或复制聊天。需要 AI 协助时按官方合同接入原生 conversation 和会话管理。
-- 无业务数据库、无演示患者、无真实密钥；所有业务页按确认 spec 逐项实现。
+- 原型有两套虚构患者档案、八类录入入口、趋势图、疾病概要和虚构试验样片；原型新增数据仅保存在页面内存。
 
 ## 开发与本地验收
 
