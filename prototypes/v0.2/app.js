@@ -214,7 +214,7 @@ function settingsBody(sub){
   <label class="field">报告文件（可多选；本机抽取 txt/md/csv；云解析 pdf/图片 ≤10MB/20页）<input type="file" id="mineru-file" multiple accept=".txt,.md,.csv,.pdf,.png,.jpg,.jpeg,.webp" data-mineru-file ${state.online?'':'disabled'}></label><p class="notice ${f?.ok===false?'warn':''}" id="mineru-file-status">${esc(status)}</p>
   <div class="form-actions"><button type="button" class="button button-primary" data-mineru-parse ${state.online?'':'disabled'}>开始解析</button></div>
   <div id="mineru-candidates"></div>
-  <p class="notice warn" id="mineru-warning">${!state.online?'当前离线：不会上传、不会调用云解析；本机抽取也不可用（无后端）。':'已接入：本机抽取不出本机；云解析按每次勾选与点击触发，上传仅文件本身。'}</p>
+  <p class="notice warn" id="mineru-warning">${!state.online?'当前离线：不会上传、不会调用云解析；本机抽取也不可用（无后端）。':'已接入：勾选与保存不联网——Token 保存只写本机密钥文件；本机抽取不出本机；云解析按每次勾选与点击触发，上传仅文件本身。'}</p>
   <h3>解析规则</h3><p class="muted">模型固定为 pipeline（18 号）；Flash 免费额度按单文件 10 MB / 20 页，超限须显式提示并保留原件。</p></div>`
  }
  if(sub==='clinical')return `<div class="card"><h2>快照与通道终态</h2><p>快照日期：${esc(demo.snapshotMeta.snapshotDate||'未采集')} · 已载 ${demo.snapshotMeta.loaded} 条 · 相关 ${demo.snapshotMeta.relevant??'未计算'} 条。相关 0 不代表没有研究；检索词命中才进池。</p><div class="channel-list">${mChannels()}</div><p class="muted">FAILED / TIMEOUT 不算查过；登记状态未核实，快照会过期。此 tab 与临床页读取同一份 manifest。</p></div>`
