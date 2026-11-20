@@ -16,9 +16,9 @@
 
 ## DP 疾病概要
 
-- **通过（静态/历史实测）**：三件套齐；顶栏与首页各一个入口；四段 id 为 `definition/evidence/landscape/trend`；每段有来源；返回与关闭是独立节点；Esc 关闭只退一层；focus/scroll 逻辑存在。
-- **本轮未验证**：要求的正式 HTTP 探针没有取得执行证据。沙箱启动 `127.0.0.1` 失败；`ego-browser` GUI 与 Puppeteer Chrome 均因当前权限/额度限制无法启动。没有把历史 `file://` 结果冒充本轮 HTTP 结果。
-- **自测**：当前 shell 无法启动浏览器，`--self-test` 未在本轮运行成功，故不自报为通过。
+- **通过（Ego Lite HTTP 复验）**：Ego Lite task space `6` 打开 `http://127.0.0.1:8124/prototypes/v0.2/index.html`，P1–P9 为 9/9。双入口、四段顺序、每段来源、整页面板、独立返回/关闭、浏览器 Back/Esc 一层、焦点与滚动恢复、1280/900/390px 均通过。证据见 `docs/ego-primer-http-result.json` 与 rc.2 截图。
+- **负控通过**：在相同 HTTP 页面注入非全屏面板、移除返回按钮、加入“有望/未来可期”，P3/P5/P8 分别变红。证据见 `docs/ego-primer-selftest-http.json`。
+- **证据边界**：这是 Ego Lite 对探针逻辑的页面复现。仓库官方 `scripts/probe-disease-primer.mjs` 进程受沙箱本地端口和 Chrome 启动路径限制，当前尚未独立跑通；不能把页面 9/9 扩写成探针包装层或 Desktop 宿主加载通过。
 
 ## A 设置与弹层
 
@@ -63,4 +63,4 @@
 
 - D3 初轮命中并修复 7 类；D2 三轮又关闭 9 个清单项（A1、B2、C3、D2、E3、E4、E6、G3、I2），其中 E4 用两轮把 `Number(null)` 修正为纯函数“未提供”。D2 最终为 35 通过 / 0 失败 / 0 跳过 / 21 待人工，P0=0。
 - 每次修复后重跑 D1：`npm run check` 19/19 内嵌测试，`npm test` 23/23，`npm run audit` 40/40。
-- 通过：静态/API/测试、tgz、隔离装机证据；失败：无已复现且未修的代码门禁；跳过：无；待人工/未验证：浏览器 GUI、正式 HTTP 探针、实际 Desktop 安装与三条关键入口、重启回显。
+- 通过：静态/API/测试、tgz、隔离装机、疾病概要 Ego Lite HTTP 9/9 与 P3/P5/P8 负控；失败：无已复现且未修的代码门禁；跳过：无；待人工/未验证：其余业务页浏览器交互、官方探针包装层、实际 Desktop 安装与三条关键入口、重启回显。

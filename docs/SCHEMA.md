@@ -1,6 +1,6 @@
 # Factor VII 工作台数据合同
 
-状态：M5 增量迁移（待晨审追认）。正式迁移为 [schema/0001_initial.sql](../schema/0001_initial.sql) 与 [schema/0002_record_and_trial_state.sql](../schema/0002_record_and_trial_state.sql)，冻结合同见 [schema/freeze-contract.md](../schema/freeze-contract.md)。
+状态：M5 增量迁移；G3 用户已追认，范围仍限 schema 合同与脚本可验证的数据约束。正式迁移为 [schema/0001_initial.sql](../schema/0001_initial.sql) 与 [schema/0002_record_and_trial_state.sql](../schema/0002_record_and_trial_state.sql)，冻结合同见 [schema/freeze-contract.md](../schema/freeze-contract.md)。
 
 ## 数据主体
 

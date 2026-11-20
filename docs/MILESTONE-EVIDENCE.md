@@ -16,14 +16,14 @@
 - 用户证据：项目访谈 0、临床审核 0；公开一手叙述 4 个来源、混合方法研究摘要 1 篇，境外材料不能代表中国患者。
 - 家族结构：本地两套原型逐字导航对照，本台草案六项与其合并精确重名 4/6=66.7%；仅导航字符串量测。
 - 独立审查：首轮 B4，修订路径三表/HVT/匹配合同/目录合同后复审 B0/G0/W2/U3；10 个计划页面键，实际原型覆盖未测。
-- 闸口：G1 自动签认文件见 `docs/signoffs/G1-自动签认.md`，仅文档方向、待晨审追认。中国指南 PDF、NMPA 原件、维护者 triage 与本地患者证据待人工。
+- 闸口：G1 自动签认文件见 `docs/signoffs/G1-自动签认.md`，仅文档方向；用户后续已追认默认值。中国指南 PDF、NMPA 原件、维护者 triage 与本地患者证据待人工。
 
 ## M2 · 2026-11-20
 
 - 交付物：`prototypes/v0.2` 交互原型七件套、`demo/demo-data.js` 两套合成档案、`docs/AGENT-PANE-DESIGN.md`、4 张实渲截图、`docs/PROTOTYPE-REVIEW.md`。
-- 本仓探针：`node scripts/probe-disease-primer.mjs --url http://127.0.0.1:8124/prototypes/v0.2/index.html` 退出 0、10/10；同 URL `--self-test` 退出 1、3 项断言失败，负控能红。
-- EgoLite 浏览器：本仓 `http://127.0.0.1:8125/prototypes/v0.2/index.html`；十个深链 10/10，C1–C12 12/12，两套合成档案 A 2/B 13、新建临时档案 0；检索虚构样片 2/2、收藏 1、拒收 0 新写入；检查原值新增后表与图均更新，图点来源与焦点返回实测。
-- 独立评审：初轮 P0=5/P1=3，修复后 P0=0/P1=0；G2 自动签认见 `docs/signoffs/G2-自动签认.md`，待晨审追认。真实候选池仍 0、生产数据库仍无写入，不能外推。
+- 本仓疾病概要后续复验：Ego Lite 通过临时 HTTP listener 打开 `http://127.0.0.1:8124/prototypes/v0.2/index.html`，task space `6` 复现 P1–P9 为 9/9；浏览器 Back/Esc、返回/关闭、焦点与滚动、四段来源和三档布局均通过。负控注入后 P3/P5/P8 变红。证据见 `docs/EGO-PRIMER-VERIFICATION.md`、`docs/ego-primer-http-result.json`、`docs/ego-primer-selftest-http.json` 与 `docs/shots/rc.2-disease-primer-http-*.png`。这是 Ego Lite 对探针逻辑的页面复现；仓库官方 `probe-disease-primer.mjs` 进程尚未在当前受限环境独立跑通。
+- EgoLite 其他交互历史证据：本仓 `http://127.0.0.1:8125/prototypes/v0.2/index.html`；十个深链 10/10，C1–C12 12/12，两套合成档案 A 2/B 13、新建临时档案 0；检索虚构样片 2/2、收藏 1、拒收 0 新写入；检查原值新增后表与图均更新，图点来源与焦点返回实测。
+- 独立评审：初轮 P0=5/P1=3，修复后 P0=0/P1=0；G2 自动签认见 `docs/signoffs/G2-自动签认.md`，用户后续已追认默认值。真实候选池仍 0、生产数据库仍无写入，不能外推。
 - 五件生产门禁首跑退出码均为 1：`check-data-dir` 缺生产选择器与服务端路径合同，`check-trial-chain` 检出 starter 遗留裁剪推断句，`check-patient-create` 缺生产 API/SQLite，`check-trial-snapshot` 缺快照，`check-trial-matching` 文件未落入 `scripts`。M3 起逐项解决。
 
 ## M3 · 2026-11-20
@@ -33,7 +33,7 @@
 - 正测：`node scripts/check-schema.mjs . --json` 退出 0，输出 `"tables":19,"columns":152,"pass":true`；`node scripts/check-schema-words.mjs .` 退出 0，迁移列名判读词 0、冻结合同 SHA-256 一致。
 - 负测：`node scripts/check-schema.mjs . --self-test` 退出 1，只输出 `✗ C5 出现判读列：self_test_bad.risk_level` 和 `自测通过：注入的缺陷被闸门抓到`，证明 C5 真能红。另在临时 schema 删除 `care_contact.is_private` 后，checker 以 C6 失败退出 1。
 - 隔离测试：`node --test test/schema-isolation.test.mjs` 退出 0，2/2 通过；跨档案记录/来源与导入批次引用被拒；私密标记随主记录同步；无来源书面计划被拒。
-- 独立复核：G2 复核者曾提出四类高危问题，修复后其后续终审因 workspace credits 报错未返回；因此本条不写“独立复核已签认”。G3 自动签认仅声明 schema 合同和脚本证据，待晨审追认。
+- 独立复核：G2 复核者曾提出四类高危问题，修复后其后续终审因 workspace credits 报错未返回；因此本条不写“独立复核已签认”。G3 自动签认仅声明 schema 合同和脚本证据，用户后续已追认默认值。
 - 未验证：真实 API 事务、幂等/revision 冲突、旧库升级与恢复尚未实现；这些属于 M5，不以内存建表成功替代。
 
 ## M4 · 2026-11-20
@@ -67,7 +67,7 @@
 
 ## M9 · 2026-11-20
 
-- 主仓回流记录随本地提交 `1dd4048` 保存；starter 回流本地提交 `1f14eb9`（均未推送）。
+- 主仓回流记录随本地提交序列保存；starter 回流本地提交 `1f14eb9`（均未推送）。
 - starter `docs/LESSONS.md` 新增 L145–L151：首启不猜患者目录、realpath/符号链接校验、隐私镜像与 revision、毫秒级备份名、`demo/` 分包、按能力禁用离线控件、AI 订阅必须在 Panel 体内。
 - starter `check-agent-pane-contract` 新增 Panel return 位置与无会话 disabled 反例；test 临时目录改用 `tmpdir()`，避免沙箱 EPERM。
 - 回流验证：starter `npm run check` exit 0，契约自测能抓 8 条反例、订阅位置与 disabled 按钮反例；starter `npm test` 67/67、0 fail。starter 自身不使用项目型 conformance `audit` 作为交付门禁。

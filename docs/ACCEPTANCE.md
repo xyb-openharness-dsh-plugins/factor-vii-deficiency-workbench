@@ -1,6 +1,6 @@
 # 验收记录
 
-代码：`0.2.0-rc.2`，分支 `main`，M5/D3 实现与审查证据的本地提交为 `1dd4048`。
+代码：`0.2.0-rc.2`，分支 `main`，实现与审查证据的本地提交依次为 `1dd4048`、`4819f84`、`69a5b4d`。
 包：`@xyb-community/factor-vii-deficiency-workbench@0.2.0-rc.2`；`release/xyb-community-factor-vii-deficiency-workbench-0.2.0-rc.2.tgz`，46 文件，SHA-256 `a0b9f5e55a57f182aed28b6e1d040ebe908309dc012807595338cf633313923a`。
 Desktop profile：`/Users/qinxiaoqiang/Library/Application Support/dsh-desktop/harness/profiles/web`。实际 profile 当前未登记、未安装本包；`check-profile --only factor-vii-deficiency` 为 `checked=0`。
 隔离验证：`/Users/qinxiaoqiang/Downloads/factor-vii-profile-fixture`，同版 `pnpm add` 与 bundle 登记后 `check-profile` 为 `checked=1`、`1/1` 通过。此结果只证明 tgz 可装，不构成 Desktop 装机。
@@ -19,7 +19,7 @@ Agent 执行位置：本会话不是已验证在目标 DSH Desktop 内运行的�
 | ACC-08 | 跨页 | 单一事实新增后各页一致 | API 回读与 parity 通过；真实 UI 联动未观察 | `write-api` 11/11 | 待人工 |
 | ACC-09 | 文件 | 预览/解析/确认/导出真实格式/回顾 | 摘要导出与 revision API 通过；MinerU 未接入，文件 GUI 未测 | `write-api`；D3 记录 | 部分通过；解析未实现 |
 | ACC-10 | 外部 | API/MCP/cron 实际链路与失败恢复 | 四个在线通道均 FAILED，未取得可查询记录 | `records=0/0 sourceStatuses=36` | 失败/未验证 |
-| ACC-11 | UI | 版本与实际实现对应；关键流程和异常有预览 | 版本同源；rc.2 GUI 截图未取得 | 旧截图已改名 `legacy-v0.1-*` | 待人工 |
+| ACC-11 | UI | 版本与实际实现对应；关键流程和异常有预览 | 版本同源；rc.2 疾病概要已取得 1280/390px 截图 | Ego Lite P1–P9 9/9；截图见 `docs/shots/rc.2-*` | 部分通过；其余页面与宿主待人工 |
 | ACC-12 | UI | 重启恢复记录；首页/详情/导出/Agent 一致 | SQLite 重开用例通过；Desktop 未重启 | `write-api` | 部分通过；实机未验证 |
 | ACC-13 | 数据 | 纠正/删除后旧摘要失效，主体隔离 | revision、私密与跨主体反例通过 | `write-api`；`schema-isolation` | 通过 API/测试 |
 | ACC-14 | 记忆 | 可选记忆服务离线仍可操作 | 未用可选记忆 | 不适用 | 不适用 |
@@ -45,5 +45,5 @@ Agent 执行位置：本会话不是已验证在目标 DSH Desktop 内运行的�
 
 - 目标 DSH Desktop 的 `profiles/web` 安装命令因自动审批器返回 `Your workspace is out of credits` 而未执行；目标 profile 仍为 85 个 bundles，本包未登记。
 - 用户自行退出并重开 Desktop 后，需先完成目标安装与 bundle 登记，再点击「AI 对话」「配置目录」「新建我的档案」。
-- 当前 GUI 探针仍受权限/额度阻挡；正式 HTTP 疾病概要探针与 rc.2 截图保持“未验证”。
+- 疾病概要已由 Ego Lite 在本仓 `http://127.0.0.1:8124/prototypes/v0.2/index.html` 直接验证 P1–P9 9/9，负控在 P3/P5/P8 变红，并取得 1280/390px rc.2 截图。仓库官方 `probe-disease-primer.mjs` 进程受沙箱本地端口与 Chrome 启动路径限制，尚未在当前环境独立跑通；Desktop 宿主加载仍未验证。
 - 临床试验四通道为 `FAILED`，不是“查过”，也不代表没有研究。

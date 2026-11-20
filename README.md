@@ -44,7 +44,7 @@ Nordic Hemophilia Council 的 2025 年指南提供官方全文。国家卫健委
 
 本台只记录与回顾，不作诊断、严重程度或治疗判断。患者访谈 0、临床审核 0；D2/D3/D4 的四态与未验证边界见 `docs/ACCEPTANCE.md`、`docs/D3-ACCEPTANCE-AUTOFIX.md`、`docs/D2-INDEPENDENT-REVIEW-rc2.md` 与 `MORNING-REVIEW.md`。
 
-当前 rc.2 的 GUI 截图仍待人工。为避免误用，仓库里保留的文件已改名为 `legacy-v0.1-*`，只作旧版历史线索，不作为本次验收证据：`docs/shots/`。
+当前 rc.2 疾病概要已取得 Ego Lite HTTP 浏览器截图：`docs/shots/rc.2-disease-primer-http-1280.png`、`docs/shots/rc.2-disease-primer-http-390.png` 与 `docs/shots/rc.2-disease-primer.png`。其余业务页截图仍待人工。`legacy-v0.1-*` 只作旧版历史线索，不作为本次验收证据：`docs/shots/`。
 
 ## 开发与本地验收
 

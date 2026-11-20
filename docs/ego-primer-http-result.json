@@ -1,0 +1,225 @@
+{
+  "taskSpaceId": 6,
+  "url": "http://127.0.0.1:8124/prototypes/v0.2/index.html",
+  "passed": 9,
+  "total": 9,
+  "results": [
+    {
+      "id": "P1",
+      "pass": true,
+      "detail": {
+        "count": 2,
+        "text": "?",
+        "label": "疾病概要：定义、医学资料与指南情况、治疗全景、发展趋势",
+        "visible": true
+      }
+    },
+    {
+      "id": "P2",
+      "pass": true,
+      "detail": [
+        {
+          "id": "definition",
+          "title": "定义",
+          "sources": 1
+        },
+        {
+          "id": "evidence",
+          "title": "医学资料规范和指南情况",
+          "sources": 1
+        },
+        {
+          "id": "landscape",
+          "title": "目前治疗全景概要",
+          "sources": 1
+        },
+        {
+          "id": "trend",
+          "title": "发展趋势",
+          "sources": 1
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "pass": true,
+      "detail": {
+        "w": 1243,
+        "h": 825,
+        "vw": 1280,
+        "vh": 860
+      }
+    },
+    {
+      "id": "P5",
+      "pass": true,
+      "detail": {
+        "back": true,
+        "close": true,
+        "same": false
+      }
+    },
+    {
+      "id": "P8",
+      "pass": true,
+      "detail": {
+        "ids": [
+          "definition",
+          "evidence",
+          "landscape",
+          "trend"
+        ],
+        "allSources": true,
+        "hits": []
+      }
+    },
+    {
+      "id": "P4",
+      "pass": true,
+      "detail": {
+        "historyLen": 13,
+        "open": false,
+        "hidden": true,
+        "url": "http://127.0.0.1:8124/prototypes/v0.2/index.html?formal=1&t=1795182586166"
+      }
+    },
+    {
+      "id": "P7",
+      "pass": true,
+      "detail": {
+        "open": false,
+        "url": "http://127.0.0.1:8124/prototypes/v0.2/index.html?formal=1&t=1795182586166",
+        "alive": true,
+        "focusOnTrigger": true,
+        "scrollY": 0,
+        "before": 0
+      }
+    },
+    {
+      "id": "P6",
+      "pass": true,
+      "detail": {
+        "open": false,
+        "url": "http://127.0.0.1:8124/prototypes/v0.2/index.html?formal=1&t=1795182586166",
+        "alive": true,
+        "focusOnTrigger": true,
+        "scrollY": 0,
+        "before": 0
+      }
+    },
+    {
+      "id": "P9",
+      "pass": true,
+      "detail": [
+        {
+          "width": 1280,
+          "panel": {
+            "w": 1249,
+            "h": 829
+          },
+          "inner": {
+            "w": 980,
+            "h": 1152
+          },
+          "rows": [
+            {
+              "q": ".dp-lead",
+              "leftGap": 0,
+              "right": 1130
+            },
+            {
+              "q": ".dp-points li",
+              "leftGap": 0,
+              "right": 1130
+            },
+            {
+              "q": ".dp-table",
+              "leftGap": 0,
+              "right": 1130
+            },
+            {
+              "q": ".dp-src",
+              "leftGap": 0,
+              "right": 1130
+            }
+          ],
+          "spread": 0,
+          "tblOk": true,
+          "ok": true
+        },
+        {
+          "width": 900,
+          "panel": {
+            "w": 878,
+            "h": 838
+          },
+          "inner": {
+            "w": 848,
+            "h": 1192
+          },
+          "rows": [
+            {
+              "q": ".dp-lead",
+              "leftGap": 0,
+              "right": 873.8
+            },
+            {
+              "q": ".dp-points li",
+              "leftGap": 0,
+              "right": 873.8
+            },
+            {
+              "q": ".dp-table",
+              "leftGap": 0,
+              "right": 873.8
+            },
+            {
+              "q": ".dp-src",
+              "leftGap": 0,
+              "right": 873.8
+            }
+          ],
+          "spread": 0,
+          "tblOk": true,
+          "ok": true
+        },
+        {
+          "width": 390,
+          "panel": {
+            "w": 390,
+            "h": 860
+          },
+          "inner": {
+            "w": 362,
+            "h": 1797
+          },
+          "rows": [
+            {
+              "q": ".dp-lead",
+              "leftGap": 0,
+              "right": 376
+            },
+            {
+              "q": ".dp-points li",
+              "leftGap": 0,
+              "right": 376
+            },
+            {
+              "q": ".dp-table",
+              "leftGap": 0,
+              "right": 654
+            },
+            {
+              "q": ".dp-src",
+              "leftGap": 0,
+              "right": 376
+            }
+          ],
+          "spread": 0,
+          "tblOk": true,
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

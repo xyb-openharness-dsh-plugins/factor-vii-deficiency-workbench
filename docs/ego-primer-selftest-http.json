@@ -1,0 +1,25 @@
+{
+  "taskSpaceId": 6,
+  "url": "http://127.0.0.1:8124/prototypes/v0.2/index.html",
+  "e0": {
+    "pass": true,
+    "errorCount": 0,
+    "errors": []
+  },
+  "selfTest": {
+    "pass": true,
+    "failIds": [
+      "P3",
+      "P5",
+      "P8"
+    ],
+    "detail": {
+      "p3": false,
+      "p5": false,
+      "p8": [
+        "有望",
+        "未来可期"
+      ]
+    }
+  }
+}
