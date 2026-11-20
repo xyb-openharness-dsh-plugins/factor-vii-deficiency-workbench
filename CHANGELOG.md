@@ -2,6 +2,13 @@
 
 只增不删；每条写清"改了什么 + 为什么 + 用户可见结果"。版本号与 VERSION、package.json 三处必须一致。
 
+## 0.2.0-rc.3（2026-11-21 · 接管重构：整页视图 + MinerU 六部件 + 体检修复）
+
+- **整页视图（32 号）整条接入**（原实现缺失，probe-page-view 永远过不了）：移植家族 pv 内核（history 栈唯一真源/返回+关闭双入口/Esc 一层一退/焦点与滚动恢复）；「最近报告」进首页（家族基线元素，带 data-open）；报告详情两层（报告详情 → 报告原文登记摘要）；登记详情抽屉改走整页视图；popstate 单一职责（pv 栈优先，防路由重渲染抹焦点）。
+- **MinerU 六部件全链**（原 UI 只有「本版仍未接入」占位，后端零实现）：token 落 ~/.factor-vii-deficiency-workbench/mineru-token（0600；env 兜底；回显只出后 4 位）；导入登记→本机抽取（FVII 词表：FVII:C/PT/INR/APTT/纤维蛋白原/血红蛋白/血小板）→ 候选（0001 既有 import_candidate，in_use=review_state 语义）→ 核对入库（重复=同指标同日同值 → 拒收不重复写）→ 云链真实 REST（401 分类 UNAUTHORIZED 如实）；设置 MinerU tab 真流 + 申请指引更新。
+- **体检修复**：ui-parity（public 手改 48 行按钮样式按「源=原型」原则落到原型文件重建）；M2 探针崩溃（saveProfile 未导出）；四件套卡面补「不是入组资格+官方登记页核对」；探针 404 定位日志；favicon 404。
+- 实测：check exit=0 · test 26/26（+mineru 3 组 E2E）· M2 11/11 · primer 10/10 · page-view 13/13 · audit 44/44 · 云链本机 env Token 401（UNAUTHORIZED 分类正确；云端成功路径待有效 Token）。
+
 ## 0.2.0-rc.2 — 2026-11-20
 
 - 修复 D2 复核发现的临床检索与呈现断点：补上靶点/排序条件接线，本地快照与在线通道分开返回和展示，在线未配置时四来源明确 `FAILED` 且不覆盖本机结果。

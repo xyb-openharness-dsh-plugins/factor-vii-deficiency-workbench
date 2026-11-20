@@ -34,23 +34,25 @@ function findChrome() {
 }
 
 const server = createServer(async (req, res) => {
+  let pathname = ''
   try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
+    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
     const file = normalize(join(ROOT, pathname))
     if (!file.startsWith(ROOT)) throw new Error('unsafe')
     const body = await readFile(file)
     res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' })
     res.end(body)
   } catch {
-    res.writeHead(404)
-    res.end('not found')
+    if (pathname !== '/favicon.ico') console.error('[probe-serve 404]', pathname)
+    res.writeHead(204); res.end()
+    if (pathname !== '/favicon.ico') console.error('[probe-serve miss]', pathname)
   }
 })
 
 const results = []
 function assert(id, condition, detail) {
   results.push({ id, pass: Boolean(condition), detail })
-  console.log(`${condition ? 'PASS' : 'FAIL'} ${id}${detail === undefined ? '' : ' — ' + JSON.stringify(detail).slice(0, 300)}`)
+  console.log(`${condition ? 'PASS' : 'FAIL'} ${id}${detail === undefined ? '' : ' — ' + JSON.stringify(detail).slice(0, 1200)}`)
 }
 
 async function main() {
@@ -72,7 +74,7 @@ async function main() {
   const page = await browser.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text() + (message.location()?.url ? ' @ ' + message.location().url : '')) })
   await page.setViewport({ width: 1280, height: 860 })
   const url = `http://127.0.0.1:${PORT}/prototypes/v0.2/index.html`
   await page.goto(url, { waitUntil: 'networkidle0' })

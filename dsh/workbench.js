@@ -10,6 +10,8 @@ import {
   statSync,
 } from 'node:fs'
 import { homedir } from 'node:os'
+import { resolveMineruToken, saveMineruToken, MINERU_TOKEN_URL, defaultTokenFile, importFiles, toCandidates, parseLocalText, extractWithMineru, describeMineruFailure } from './mineru.js'
+import { extractObservationCandidates } from './extract.js'
 import { dirname, join, parse, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { close, migrate, openDatabase } from './store.js'
@@ -563,6 +565,139 @@ export class Workbench {
       try { db.exec('ROLLBACK') } catch { /* preserve error */ }
       throw error
     }
+  }
+
+  /* ---------- MinerU 六部件（18 号 v2，移植自 GT 0.2.0；候选走 0001 既有 import_batch/import_candidate） ---------- */
+  mineruStatus() {
+    const resolved = resolveMineruToken({ env: process.env, tokenFile: this.tokenFile })
+    return {
+      tokenUrl: MINERU_TOKEN_URL,
+      configured: Boolean(resolved),
+      source: resolved?.source ?? null,
+      masked: resolved ? '****' + String(resolved.token).slice(-4) : null,
+      tokenFile: resolved?.source === 'file' ? defaultTokenFile() : null,
+      note: resolved
+        ? (resolved.source === 'file' ? '已从本机密钥文件读取（路径见 tokenFile）；只显示后 4 位' : '来自环境变量 MINERU_TOKEN（兜底来源）；建议在设置页保存到本机密钥文件')
+        : '未配置：设置页可手工填入并保存到本机密钥文件（不进患者库、不进日志明文）',
+    }
+  }
+
+  saveMineruToken(input = {}) {
+    const token = String(input?.token ?? input ?? '').trim()
+    const result = saveMineruToken(token, { tokenFile: this.tokenFile })
+    if (!result.saved) return { ok: false, error: result.reason === 'empty-token' ? 'Token 为空，未保存' : 'Token 过长，未保存' }
+    const after = resolveMineruToken({ env: process.env, tokenFile: this.tokenFile })
+    return { ok: true, path: result.path, masked: after ? '****' + String(after.token).slice(-4) : null, note: '已保存到本机密钥文件（0600）；日志与回显只出掩码' }
+  }
+
+  mineruImport({ profileKey, files } = {}) {
+    const db = this.#requireDb()
+    assertProfile(db, profileKey)
+    const result = importFiles(files)
+    const batchId = 'batch-' + randomUUID()
+    db.prepare(`INSERT INTO import_batch
+      (batch_id, profile_key, source_id, parser_name, parser_version, started_on, completed_on, status, is_private)
+      VALUES (?,?,NULL,'unified-local+mineru','1',?,NULL,?,1)`)
+      .run(batchId, profileKey, nowIso(), result.accepted.length ? 'pending' : 'failed')
+    return { ok: true, batchId, accepted: result.accepted, rejected: result.rejected }
+  }
+
+  #mineruStoreCandidates(db, batchId, profileKey, cands, channel) {
+    const ins = db.prepare(`INSERT INTO import_candidate
+      (candidate_id,batch_id,profile_key,proposed_kind,proposed_json,source_span,review_state,is_private,created_on)
+      VALUES (?,?,?,?,?,?, 'pending', 0, ?)`)
+    const out = []
+    for (const c of cands) {
+      const p = c.payload || {}
+      const id = 'cand-' + randomUUID()
+      const json = JSON.stringify({
+        title: String(p.metricCode || p.title || '未命名指标'),
+        rawValue: p.valueRaw ?? null, valueNum: Number.isFinite(p.valueNum) ? p.valueNum : null,
+        unit: p.unitRaw ?? null, occurredOn: p.occurredAt ?? null,
+        channel, confidence: c.confidence ?? null, sourceText: p.sourceText ?? null,
+      }).slice(0, 16000)
+      ins.run(id, batchId, profileKey, 'lab', json, p.sourceLocator ?? null, nowIso())
+      out.push({ candidateId: id, title: p.metricCode || p.title, valueRaw: p.valueRaw, valueNum: Number.isFinite(p.valueNum) ? p.valueNum : null, unit: p.unitRaw, occurredAt: p.occurredAt, channel, confidence: c.confidence, sourceLocator: p.sourceLocator })
+    }
+    return out
+  }
+
+  mineruExtractLocal({ batchId, profileKey, name, text, dateHint } = {}) {
+    const db = this.#requireDb()
+    assertProfile(db, profileKey)
+    if (!db.prepare('SELECT 1 FROM import_batch WHERE batch_id=? AND profile_key=?').get(batchId, profileKey)) {
+      throw Object.assign(new Error('批次不存在'), { status: 404 })
+    }
+    const source = String(text || '')
+    if (!source.trim()) throw Object.assign(new Error('文本为空，不抽取'), { status: 400 })
+    let cands = extractObservationCandidates(source, dateHint ?? null)
+    if (!cands.length) {
+      cands = toCandidates(parseLocalText(source, { dateHint: dateHint ?? null })).map((c) => ({
+        sourceLocator: 'line:' + (c.matchedName ?? ''), confidence: 0.85,
+        payload: { metricCode: c.code, valueRaw: c.valueText, valueNum: Number(c.valueText.replace(/[<>≥≤]/g, '')), unitRaw: c.unit, occurredAt: c.date ?? dateHint ?? null, sourceText: (c.matchedName ?? '') + ' ' + c.valueText },
+      })).filter((c) => Number.isFinite(c.payload.valueNum))
+    }
+    const stored = this.#mineruStoreCandidates(db, batchId, profileKey, cands, 'local:' + String(name || ''))
+    if (stored.length) db.prepare("UPDATE import_batch SET status='ready' WHERE batch_id=? AND status='pending'").run(batchId)
+    return { ok: true, candidates: stored, note: stored.length ? '本机抽取完成：以下为候选，逐条核对后才入库' : '本机抽取 0 条（报告里没有可识别的 FVII 相关指标；不影响原件保留）' }
+  }
+
+  async mineruCloudExtract({ batchId, profileKey, name, bytesB64, dateHint } = {}) {
+    const db = this.#requireDb()
+    assertProfile(db, profileKey)
+    if (!db.prepare('SELECT 1 FROM import_batch WHERE batch_id=? AND profile_key=?').get(batchId, profileKey)) {
+      throw Object.assign(new Error('批次不存在'), { status: 404 })
+    }
+    const fileName = String(name || 'report.pdf')
+    const ext = fileName.slice(fileName.lastIndexOf('.')).toLowerCase()
+    const tokenInfo = resolveMineruToken({ env: process.env, tokenFile: this.tokenFile })
+    if (!tokenInfo) throw Object.assign(new Error('没有可用的 MinerU Token：请先在设置页保存 Token'), { kind: 'NO_TOKEN', status: 400 })
+    let bytes
+    try { bytes = Buffer.from(String(bytesB64 || ''), 'base64') } catch { throw Object.assign(new Error('文件内容（base64）无法解码'), { status: 400 }) }
+    let markdown = ''
+    try {
+      markdown = await extractWithMineru(bytes, ext, { token: tokenInfo.token, tokenSource: tokenInfo.source, language: 'ch', fetchImpl: globalThis.fetch })
+    } catch (error) {
+      error.kind = error.kind ?? (describeMineruFailure(error)?.kind ?? null)
+      throw error
+    }
+    const cands = extractObservationCandidates(markdown, dateHint ?? null)
+    const stored = this.#mineruStoreCandidates(db, batchId, profileKey, cands, 'mineru-cloud:' + fileName)
+    if (stored.length) db.prepare("UPDATE import_batch SET status='ready' WHERE batch_id=? AND status='pending'").run(batchId)
+    return { ok: true, candidates: stored, markdownBytes: Buffer.byteLength(markdown), note: stored.length ? '云解析完成：以下为候选，逐条核对后才入库' : '云解析完成但 0 条候选（报告里没有可识别的 FVII 相关指标）' }
+  }
+
+  mineruVerify({ profileKey, acceptIds } = {}) {
+    const db = this.#requireDb()
+    assertProfile(db, profileKey)
+    const ids = Array.isArray(acceptIds) ? acceptIds : []
+    const accepted = [], conflicts = [], rejected = []
+    for (const id of ids) {
+      const row = db.prepare("SELECT * FROM import_candidate WHERE candidate_id=? AND profile_key=? AND review_state='pending'").get(String(id), profileKey)
+      if (!row) { rejected.push({ candidateId: id, reason: '候选不存在或已核对' }); continue }
+      const payload = JSON.parse(row.proposed_json)
+      /* 重复：同档案同指标名同日同值已在事实层 → review_state=rejected，不重复入库 */
+      const dup = db.prepare(`SELECT p.record_id FROM patient_record p
+        JOIN metric_point m ON m.record_id=p.record_id
+        WHERE p.profile_key=? AND p.in_use=1 AND p.title=? AND COALESCE(p.occurred_on,'')=COALESCE(?,'')
+          AND (m.value_num IS ? OR m.raw_value=?) LIMIT 1`)
+        .get(profileKey, payload.title, payload.occurredOn ?? null, payload.valueNum ?? null, payload.rawValue ?? null)
+      if (dup) {
+        db.prepare("UPDATE import_candidate SET review_state='rejected',accepted_record_id=NULL WHERE candidate_id=?").run(row.candidate_id)
+        conflicts.push({ candidateId: row.candidate_id, kind: 'duplicate', title: payload.title })
+        continue
+      }
+      const recordId = this.addRecord(profileKey, 'lab', {
+        title: payload.title, date: payload.occurredOn ?? '', rawValue: payload.rawValue ?? String(payload.valueNum ?? ''),
+        value: payload.valueNum, unit: payload.unit ?? '', method: '文档解析（' + String(payload.channel || 'local') + '）',
+        institution: '', source: '文档解析候选核对', private: false,
+      })
+      db.prepare("UPDATE import_candidate SET review_state='accepted',accepted_record_id=? WHERE candidate_id=?").run(recordId.id, row.candidate_id)
+      accepted.push({ candidateId: row.candidate_id, recordId: recordId.id, title: payload.title })
+    }
+    const pending = db.prepare("SELECT COUNT(*) AS n FROM import_candidate WHERE profile_key=? AND review_state='pending'").get(profileKey).n
+    if (!pending) db.prepare("UPDATE import_batch SET status='ready' WHERE profile_key=? AND status='partial'").run(profileKey)
+    return { ok: true, accepted, conflicts, rejected, note: `已入库 ${accepted.length} 条${conflicts.length ? '；重复 ' + conflicts.length + ' 条已拒（同指标同日同值，不重复写入）' : ''}` }
   }
 
   setPrivacy(profileKey, recordId, isPrivate) {

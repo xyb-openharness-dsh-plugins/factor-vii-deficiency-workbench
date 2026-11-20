@@ -12,3 +12,7 @@ output/
 *.sqlite-shm
 *.db
 .tmp-*/
+
+# MinerU 密钥与本地 secrets
+.secrets
+.mineru-token

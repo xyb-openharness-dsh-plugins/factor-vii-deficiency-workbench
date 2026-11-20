@@ -1,6 +1,6 @@
 {
   "name": "@xyb-community/factor-vii-deficiency-workbench",
-  "version": "0.2.0-rc.2",
+  "version": "0.2.0-rc.3",
   "description": "帮助先天性凝血因子Ⅶ缺乏症患者整理出血事件、检查原值、治疗事实和复诊问题；只回顾，不作诊断或治疗判断。",
   "private": true,
   "type": "module",

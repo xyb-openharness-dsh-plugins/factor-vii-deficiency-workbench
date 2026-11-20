@@ -12,20 +12,18 @@ function sendJson(res, status, body) {
   res.end(buf)
 }
 
-function readJson(req) {
+function readJson(req, limitBytes = MAX_BODY) {
   return new Promise((resolve, reject) => {
     const chunks = []
     let size = 0
+    let overflow = false
     req.on('data', (chunk) => {
       size += chunk.length
-      if (size > MAX_BODY) {
-        reject(Object.assign(new Error('请求体超过 64KB'), { status: 413 }))
-        req.destroy()
-        return
-      }
+      if (size > limitBytes) { overflow = true; req.destroy(); return }
       chunks.push(chunk)
     })
     req.on('end', () => {
+      if (overflow) return resolve({ __overflow: true })
       try {
         const text = Buffer.concat(chunks).toString('utf8')
         resolve(text ? JSON.parse(text) : {})
@@ -39,7 +37,8 @@ function readJson(req) {
 
 function errorResponse(res, error) {
   return sendJson(res, error?.status ?? 500, {
-    error: error?.code || 'request_failed',
+    error: error?.code || error?.kind || 'request_failed',
+    kind: error?.kind ?? null,
     message: String(error?.message ?? error),
   })
 }
@@ -92,6 +91,42 @@ export function createApiHandler({ workbench, version, build, failure = null }) 
         if (req.method !== 'POST') return method(res, 'POST')
         const body = await readJson(req)
         return sendJson(res, 200, { ok: true, ...workbench.restoreBackup(body?.name) })
+      }
+
+      /* ---------- MinerU 六部件（18 号 v2）：状态/密钥/导入/抽取/候选/核对 ---------- */
+      if (path === `${API_PREFIX}/mineru/status`) {
+        if (req.method !== 'GET') return method(res, 'GET')
+        return sendJson(res, 200, workbench.mineruStatus())
+      }
+      if (path === `${API_PREFIX}/mineru/token`) {
+        if (req.method !== 'POST') return method(res, 'POST')
+        const body = await readJson(req)
+        if (body.__overflow) return sendJson(res, 413, { error: '请求体过大' })
+        return sendJson(res, 200, workbench.saveMineruToken(body))
+      }
+      if (path === `${API_PREFIX}/mineru/import`) {
+        if (req.method !== 'POST') return method(res, 'POST')
+        const body = await readJson(req)
+        if (body.__overflow) return sendJson(res, 413, { error: '请求体过大' })
+        return sendJson(res, 200, workbench.mineruImport(body))
+      }
+      if (path === `${API_PREFIX}/mineru/extract-local`) {
+        if (req.method !== 'POST') return method(res, 'POST')
+        const body = await readJson(req, 8 * 1024 * 1024)
+        if (body.__overflow) return sendJson(res, 413, { error: '文本过大（本机抽取上限 8MB）' })
+        return sendJson(res, 200, workbench.mineruExtractLocal(body))
+      }
+      if (path === `${API_PREFIX}/mineru/cloud`) {
+        if (req.method !== 'POST') return method(res, 'POST')
+        const body = await readJson(req, 32 * 1024 * 1024)
+        if (body.__overflow) return sendJson(res, 413, { error: '文件过大（云解析单件上限约 20MB）' })
+        return sendJson(res, 200, await workbench.mineruCloudExtract(body))
+      }
+      if (path === `${API_PREFIX}/mineru/verify`) {
+        if (req.method !== 'POST') return method(res, 'POST')
+        const body = await readJson(req)
+        if (body.__overflow) return sendJson(res, 413, { error: '请求体过大' })
+        return sendJson(res, 200, workbench.mineruVerify(body))
       }
 
       if (path === `${API_PREFIX}/subjects`) {
